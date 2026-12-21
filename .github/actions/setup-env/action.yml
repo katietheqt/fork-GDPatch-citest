@@ -8,11 +8,13 @@ runs:
   using: "composite"
   steps:
     - name: Setup toolchain
+      shell: bash
       run: |
         DESIRED_TOOLCHAIN=$(sed -nr 's/^.*channel = "(.*)".*$/\1/p' <rust-toolchain.toml | tr -d '\n')
         rustup toolchain install $DESIRED_TOOLCHAIN --profile minimal --no-self-update --target ${{ inputs.target }}
 
     - name: Print toolchain version
+      shell: bash
       run: rustc --version --verbose
 
     - name: Setup cache
@@ -22,4 +24,5 @@ runs:
 
     - name: Set up MinGW
       if: inputs.target == 'x86_64-pc-windows-gnu'
+      shell: bash
       run: sudo apt-get install --yes --no-install-recommends gcc-mingw-w64-x86-64-win32
