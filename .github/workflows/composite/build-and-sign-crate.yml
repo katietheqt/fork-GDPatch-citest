@@ -1,4 +1,4 @@
-name: Build and Sign
+name: Build and sign
 
 on:
   workflow_call:
@@ -20,10 +20,10 @@ on:
 
     secrets:
       SIGNPATH_API_TOKEN:
-        description: 'API key for submitting Signpath signing requests'
+        description: "API key for submitting Signpath signing requests"
         required: true
 
-permissions: { }
+permissions: {}
 
 jobs:
   build:
@@ -51,62 +51,45 @@ jobs:
       CARGO_REGISTRIES_CRATES_IO_PROTOCOL: sparse
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
         with:
-          persist-credentials: false
-
-      - name: Setup Toolchain
-        run: |
-          DESIRED_TOOLCHAIN=$(sed -nr 's/^.*channel = "(.*)".*$/\1/p' <rust-toolchain.toml | tr -d '\n')
-          rustup toolchain install $DESIRED_TOOLCHAIN --profile minimal --no-self-update --target ${{ matrix.target }}
-
-      - name: Toolchain Version
-        run: rustc --version --verbose
-
-      - name: Setup Cache
-        uses: Swatinem/rust-cache@v2
-        with:
-          key: "${{ matrix.target }}"
-
-      - name: Set up MinGW
-        if: matrix.target == 'x86_64-pc-windows-gnu'
-        run: sudo apt-get install --yes --no-install-recommends gcc-mingw-w64-x86-64-win32
+          target: ${{ matrix.target }}
 
       - name: Build
         run: cargo build --package ${{ inputs.crate }} --release --target ${{ matrix.target }}
 
-      - name: Determine Artifact Path
+      - name: Determine artifact path
         id: determine-artifact-path
         run: |
           ARTIFACT_NAME=$(echo '${{ matrix.filename }}' | sed 's/-/_/g')
           echo "ARTIFACT_NAME=$ARTIFACT_NAME" > $GITHUB_OUTPUT
 
-      - name: Upload Unsigned Artifact
+      - name: Upload unsigned artifact
         uses: actions/upload-artifact@v7
         id: upload-unsigned-artifact
         with:
           name: ${{ matrix.target == 'x86_64-pc-windows-gnu' && 'unsigned-' || '' }}${{ inputs.crate }}-${{ matrix.target }}
           path: target/${{ matrix.target }}/release/${{ steps.determine-artifact-path.outputs.ARTIFACT_NAME }}
-          if-no-files-found: 'error'
+          if-no-files-found: "error"
 
       - name: Sign (Windows)
         uses: signpath/github-action-submit-signing-request@v3
         if: ${{ matrix.target == 'x86_64-pc-windows-gnu' }}
         with:
-          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
-          organization-id: '${{ vars.SIGNPATH_ORGANIZATION_ID }}'
-          project-slug: '${{ vars.SIGNPATH_PROJECT_SLUG }}'
-          signing-policy-slug: '${{ inputs.signing_policy }}'
+          api-token: "${{ secrets.SIGNPATH_API_TOKEN }}"
+          organization-id: "${{ vars.SIGNPATH_ORGANIZATION_ID }}"
+          project-slug: "${{ vars.SIGNPATH_PROJECT_SLUG }}"
+          signing-policy-slug: "${{ inputs.signing_policy }}"
           github-artifact-id: "${{ steps.upload-unsigned-artifact.outputs.artifact-id }}"
           artifact-configuration-slug: "${{ inputs.artifact_configuration_slug }}"
           wait-for-completion: true
-          output-artifact-directory: 'signed'
+          output-artifact-directory: "signed"
 
-      - name: Upload Signed Artifact
+      - name: Upload signed artifact
         uses: actions/upload-artifact@v7
         if: ${{ matrix.target == 'x86_64-pc-windows-gnu' }}
         with:
           name: ${{ inputs.crate }}-${{ matrix.target }}
-          path: 'signed'
-          if-no-files-found: 'error'
+          path: "signed"
+          if-no-files-found: "error"
