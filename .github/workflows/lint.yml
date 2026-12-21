@@ -39,7 +39,7 @@ jobs:
           target: ${{ matrix.target }}
 
       - name: Install rustfmt
-        run: rustup component add rustfmt
+        run: rustup component add rustfmt --no-self-update
 
       - name: Run rustfmt
         run: cargo fmt --check

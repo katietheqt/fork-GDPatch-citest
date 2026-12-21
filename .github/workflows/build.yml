@@ -9,7 +9,7 @@ on:
 jobs:
   build-loader:
     name: Build Loader
-    uses: ./.github/workflows/composite/build-and-sign-crate.yml
+    uses: ./.github/workflows/build-and-sign-crate.yml
     secrets:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
 
