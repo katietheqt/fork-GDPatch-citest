@@ -39,9 +39,9 @@ jobs:
             host: ubuntu-latest
             filename: lib${{ inputs.crate }}.so
 
-          - target: aarch64-apple-darwin
-            host: macos-latest
-            filename: lib${{ inputs.crate }}.dylib
+          #- target: aarch64-apple-darwin
+          #  host: macos-latest
+          #  filename: lib${{ inputs.crate }}.dylib
 
     name: Build for ${{ matrix.target }}
     runs-on: ${{ matrix.host }}
