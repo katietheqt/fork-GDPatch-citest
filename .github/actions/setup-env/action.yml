@@ -12,6 +12,7 @@ runs:
       run: |
         DESIRED_TOOLCHAIN=$(sed -nr 's/^.*channel = "(.*)".*$/\1/p' <rust-toolchain.toml | tr -d '\n')
         rustup toolchain install $DESIRED_TOOLCHAIN --profile minimal --no-self-update --target ${{ inputs.target }}
+        rustup default $DESIRED_TOOLCHAIN
 
     - name: Print toolchain version
       shell: bash
