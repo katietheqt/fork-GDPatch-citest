@@ -28,6 +28,11 @@ jobs:
       RUSTFLAGS: "-Dwarnings" # Make sure CI fails on all warnings, including Clippy lints
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: "false"
+
       - name: Setup environment
         uses: ./.github/actions/setup-env
         with:

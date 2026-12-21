@@ -7,11 +7,6 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Checkout
-      uses: actions/checkout@v7.0.1
-      with:
-        persist-credentials: false
-
     - name: Setup toolchain
       run: |
         DESIRED_TOOLCHAIN=$(sed -nr 's/^.*channel = "(.*)".*$/\1/p' <rust-toolchain.toml | tr -d '\n')
